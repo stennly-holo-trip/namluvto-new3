@@ -1,0 +1,125 @@
+<div class="min-h-screen bg-stone-50 text-stone-800 p-4 sm:p-6 lg:p-8">
+  <div class="max-w-4xl mx-auto">
+    
+    <!-- Header -->
+    <header class="text-center my-8">
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-stone-900 tracking-tight">
+        AI Recipe Generator
+      </h1>
+      <p class="mt-4 text-lg text-stone-600 max-w-2xl mx-auto">
+        Turn your pantry's contents into a culinary masterpiece. Just list your ingredients and let our AI chef do the rest.
+      </p>
+    </header>
+
+    <!-- Form Section -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-8 mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label for="ingredients" class="block text-sm font-medium text-stone-700 mb-2">
+            What ingredients do you have?
+          </label>
+          <textarea 
+            id="ingredients"
+            rows="5"
+            [value]="ingredients()" 
+            (input)="updateIngredients($event)"
+            class="w-full p-3 border border-stone-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition duration-150 ease-in-out"
+            placeholder="e.g., chicken breast, broccoli, rice, soy sauce..."></textarea>
+        </div>
+        <div>
+          <label for="restrictions" class="block text-sm font-medium text-stone-700 mb-2">
+            Any dietary restrictions? (optional)
+          </label>
+          <input 
+            type="text" 
+            id="restrictions"
+            [value]="restrictions()"
+            (input)="updateRestrictions($event)"
+            class="w-full p-3 border border-stone-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition duration-150 ease-in-out"
+            placeholder="e.g., vegetarian, gluten-free, dairy-free...">
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button 
+          (click)="generateRecipe()" 
+          [disabled]="isLoading() || !ingredients()"
+          class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:bg-stone-400 disabled:cursor-not-allowed transition-all duration-300 ease-in-out">
+          @if (isLoading()) {
+            <i class="fas fa-spinner fa-spin mr-2"></i>
+            <span>Generating...</span>
+          } @else {
+            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>
+            <span>Create Recipe</span>
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="min-h-[400px]">
+      @if (isLoading()) {
+        <div class="text-center p-12 bg-white rounded-2xl shadow-lg">
+          <div class="animate-pulse flex flex-col items-center">
+            <i class="fa-solid fa-kitchen-set text-6xl text-amber-500 mb-4"></i>
+            <p class="text-2xl font-semibold text-stone-700">Simmering up some ideas...</p>
+            <p class="text-stone-500 mt-2">Our AI chef is checking the pantry and preheating the oven.</p>
+          </div>
+        </div>
+      } @else if (error()) {
+        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-6 rounded-lg shadow-md" role="alert">
+          <p class="font-bold text-lg">Oops! Something went wrong.</p>
+          <p class="mt-2">{{ error() }}</p>
+        </div>
+      } @else if (recipe(); as r) {
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden animate-fade-in">
+          @if (imageUrl(); as imgUrl) {
+            <img [src]="imgUrl" alt="Generated image of {{ r.recipeName }}" class="w-full h-64 object-cover">
+          } @else {
+            <div class="w-full h-64 bg-stone-200 flex items-center justify-center">
+              <i class="fa-solid fa-image text-4xl text-stone-400"></i>
+            </div>
+          }
+          <div class="p-6 sm:p-8">
+            <h2 class="text-3xl font-bold text-stone-900">{{ r.recipeName }}</h2>
+            <p class="mt-2 text-stone-600">{{ r.description }}</p>
+
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div class="md:col-span-1">
+                <h3 class="text-xl font-semibold text-stone-800 border-b-2 border-amber-500 pb-2">Ingredients</h3>
+                <ul class="mt-4 space-y-2 text-stone-700 list-disc list-inside">
+                  @for (ingredient of r.ingredients; track ingredient) {
+                    <li>{{ ingredient }}</li>
+                  }
+                </ul>
+              </div>
+
+              <div class="md:col-span-2">
+                <h3 class="text-xl font-semibold text-stone-800 border-b-2 border-amber-500 pb-2">Instructions</h3>
+                <ol class="mt-4 space-y-4 text-stone-700">
+                  @for (instruction of r.instructions; track $index) {
+                    <li class="flex">
+                      <span class="bg-amber-500 text-white rounded-full h-6 w-6 text-sm flex items-center justify-center font-bold mr-4 flex-shrink-0 mt-1">{{ $index + 1 }}</span>
+                      <span>{{ instruction }}</span>
+                    </li>
+                  }
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="text-center p-12 bg-white/50 border-2 border-dashed border-stone-300 rounded-2xl">
+          <i class="fa-solid fa-utensils text-5xl text-stone-400 mb-4"></i>
+          <p class="text-2xl font-semibold text-stone-700">Your next meal awaits!</p>
+          <p class="text-stone-500 mt-2">Enter your ingredients above to get started.</p>
+        </div>
+      }
+    </div>
+    
+    <!-- Footer -->
+    <footer class="text-center mt-12 mb-6">
+        <p class="text-sm text-stone-500">Powered by Angular and Google Gemini</p>
+    </footer>
+
+  </div>
+</div>
